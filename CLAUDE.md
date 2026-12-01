@@ -61,11 +61,12 @@ CHANGELOG.md               每一版的變更
 3. 在 `CHANGELOG.md` 最上面加一段（版本、日期、改了什麼、為什麼）；README「更新紀錄」同步一行。
 4. 若規格或系統事實有變，更新本檔第 3、4 節。
 5. commit 訊息：`vX.Y.Z：一句話摘要`，內文條列；結尾加 Co-Authored-By 行。
-6. 打 tag：`git tag vX.Y.Z && git push origin main --tags`（之後可用 tag 回復，或從 GitHub 下載該版 zip）。
+6. push 到 main 後，把這次的短 commit 編號補進 CHANGELOG 該版標題的〔〕裡，再 commit 一次（訊息「CHANGELOG：記錄 vX.Y.Z commit」）。
+   （這個工作環境推送 git tag 會被擋下，所以用 commit 編號當回復點；使用者若想要 Tag／Release，可自己在 GitHub 網頁建立。）
 7. 若這台電腦有連線（remote-devices），同步複製到使用者的資料夾：`G:\我的雲端硬碟\__可離線編輯\AI\Antigravity\借書輔助工具\`（擴充功能在其中的 `借書小幫手\`）。
 8. 回覆使用者：新版號、改了什麼、提醒「覆蓋資料夾 → chrome://extensions 重新載入 → 借還書頁按 F5 → 面板顯示新版號」。
 
-回復舊版：`git checkout vX.Y.Z -- 借書小幫手/` 或從 GitHub 的 Tags 下載 zip。
+回復舊版：查 CHANGELOG 的 commit 編號 → `git checkout <編號> -- 借書小幫手/`，或 GitHub 網址 `/tree/<編號>` → Download ZIP。
 
 ## 6. 隱私規則（絕對遵守）
 - 真實學生名冊（`學生名單.xlsx` 等）只存在使用者的 G: 資料夾，**永遠不要 commit、不要放進截圖或程式碼**。
