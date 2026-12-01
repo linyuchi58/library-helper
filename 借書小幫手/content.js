@@ -418,7 +418,9 @@
   function orphaned() {
     if (!root) return;
     const el = root.getElementById('cur');
-    if (el) el.innerHTML = '<span class="bad">小幫手已更新或重新載入<br>請按 F5 重新整理這個頁面</span>';
+    if (el) el.innerHTML = '<span class="bad">小幫手已更新或重新載入<br>請按下方紅色按鈕（或 F5）重新整理</span>';
+    const rl = root.getElementById('rl');
+    if (rl) rl.className = 'rl hot';
   }
   function speak(text, enqueue, key) {
     if (key && !S.settings[key]) return;
@@ -484,6 +486,8 @@
     kbd{display:inline-block;min-width:14px;padding:0 4px;margin-left:4px;border:1px solid currentColor;border-radius:4px;font-size:13px;font-weight:bold;line-height:16px;font-family:Consolas,monospace}
     .ft{margin-top:8px;font-size:12px;color:#777;display:flex;justify-content:space-between;align-items:center}
     .ft a{color:#2b7bb9;cursor:pointer;text-decoration:underline}
+    button.rl{width:100%;margin-top:8px;font-size:13px;padding:6px 2px;border-color:#bbb;color:#555}
+    button.rl.hot{background:#c0392b;border-color:#c0392b;color:#fff;font-size:16px;font-weight:bold;padding:10px 2px}
   `;
 
   function ensurePanel() {
@@ -506,6 +510,7 @@
             </div>
             <div class="ft"><span id="info"></span><a id="opt">名單／設定</a></div>
             <div class="ft"><span>選班：<kbd>/</kbd> 班級代碼 Enter（例 / 203）</span></div>
+            <button id="rl" class="rl">🔄 畫面怪怪的？按這裡重新整理（＝F5）</button>
           </div>
         </div>`;
       document.documentElement.appendChild(host);
@@ -517,7 +522,8 @@
       $('wmM').onclick = () => setWorkMode('mixed');
       $('next').onclick = () => doAction('next');
       $('bk').onclick = () => doAction('book');
-      $('opt').onclick = () => chrome.runtime.sendMessage({ type: 'openOptions' });
+      $('opt').onclick = () => { try { chrome.runtime.sendMessage({ type: 'openOptions' }); } catch (_) { orphaned(); } };
+      $('rl').onclick = () => location.reload();   // 不依賴擴充功能 API，小幫手斷線時也能用
       renderPanel();
     }
     host.style.display = '';
