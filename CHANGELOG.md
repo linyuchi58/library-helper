@@ -3,7 +3,7 @@
 版本規則：主.次.修 —— 修＝修 bug／微調；次＝新功能或設定；主＝大改版或不相容。
 回復舊版：每一版後面括號是該版的 commit 編號。在 GitHub 打開 `https://github.com/linyuchi58/library-helper/tree/<commit編號>` → Code → Download ZIP，就能下載那一版；或 `git checkout <commit編號> -- 借書小幫手/`。
 
-## v1.1.3（2026-12-01）
+## v1.1.3〔c266c4e〕（2026-12-01）
 - 修正：使用一段時間後黃底大字區不再顯示學生姓名（需按 F5 才恢復）。原因是頁面暫時沒有讀者欄（切換功能或重新繪製）時大字區被隱藏，之後沒有恢復。
 - 新增：小幫手在 chrome://extensions 更新或重新載入後，舊頁面會在面板提示「請按 F5」，不再無聲失效。
 - 新增 CLAUDE.md（交接文件）、CHANGELOG.md、tests/（虛構資料模擬測試）。
