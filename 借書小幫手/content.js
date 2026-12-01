@@ -272,7 +272,7 @@
     const prev = S.classMode;
     if (prev && prev !== key) S.lastClass = prev;
     S.classMode = key;
-    chrome.storage.local.set({ classMode: key, lastClass: S.lastClass });
+    store({ classMode: key, lastClass: S.lastClass });
     speak(key ? `${classLabel(key)}，請輸入座號` : '下課模式', false, 'sayModeSwitch');
     nextReader();
   }
@@ -286,7 +286,7 @@
   function rememberBookLen(n) {
     if (S.bookLens.has(n)) return;
     S.bookLens.add(n);
-    chrome.storage.local.set({ bookLens2: [...S.bookLens] });
+    store({ bookLens2: [...S.bookLens] });
   }
 
   function nextReader() {
@@ -394,7 +394,7 @@
 
   function setWorkMode(m) {
     S.workMode = m;
-    chrome.storage.local.set({ workMode: m });
+    store({ workMode: m });
     speak(m === 'continuous' ? '連續借書' : '借還書', false, 'sayModeSwitch');
     S.fullKey = '';
     renderPanel(); renderBig();
@@ -408,9 +408,22 @@
     return { name: nm ? nm[1] : '', quota: num(/尚可借閱\s*[:：]\s*(\d+)/), overdue: num(/逾期未還冊數\s*[:：]\s*(\d+)/) };
   }
 
+  // 小幫手在 chrome://extensions 被更新或重新載入後，這個頁面上的舊程式就斷線了，要提醒按 F5
+  function store(obj) {
+    try { chrome.storage.local.set(obj).catch(() => orphaned()); } catch (_) { orphaned(); }
+  }
+  function alive() {
+    try { return !!(chrome.runtime && chrome.runtime.id); } catch (_) { return false; }
+  }
+  function orphaned() {
+    if (!root) return;
+    const el = root.getElementById('cur');
+    if (el) el.innerHTML = '<span class="bad">小幫手已更新或重新載入<br>請按 F5 重新整理這個頁面</span>';
+  }
   function speak(text, enqueue, key) {
     if (key && !S.settings[key]) return;
-    chrome.runtime.sendMessage({ type: 'speak', text, rate: S.settings.speakRate, enqueue: !!enqueue });
+    if (!alive()) { orphaned(); return; }
+    try { chrome.runtime.sendMessage({ type: 'speak', text, rate: S.settings.speakRate, enqueue: !!enqueue }); } catch (_) { orphaned(); }
   }
 
   function warn(msg) {
@@ -508,6 +521,7 @@
       renderPanel();
     }
     host.style.display = '';
+    if (bigHost) bigHost.style.display = '';   // 修正：頁面暫時沒有讀者欄（切換功能、重新繪製）後，大字區要恢復顯示
     ensureBig();
   }
 

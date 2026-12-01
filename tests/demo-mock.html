@@ -1,0 +1,44 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>書籍借閱與歸還（示意）</title>
+<script src="https://read.k12ea.gov.tw/jquery.min.js"></script>
+<style>
+body{margin:0;font-family:"Noto Sans CJK TC","Microsoft JhengHei",sans-serif;background:#fff}
+.top{background:#2d2d2d;color:#fff;padding:12px 40px;font-size:20px}
+.nav{margin:8px 44px 0;background:linear-gradient(#5bb0e6,#2b8bd0);color:#fff;padding:10px 20px;font-size:18px;font-weight:bold;border-radius:4px 4px 0 0}
+.wrap{margin:0 44px;background:#dff4f4;min-height:720px;padding:10px 16px;width:1220px}
+h3{color:#3a7fbf;margin:6px 0 14px}
+.row{display:flex;align-items:center;margin:8px 0}.row label{width:110px;font-weight:bold}
+input{width:220px;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:15px}
+#res{color:#2e9b48;font-weight:bold;font-size:20px;margin-left:30px}#err{color:#d00;font-weight:bold;font-size:20px;margin-left:30px}
+.mid{display:flex;margin-top:10px}.av{width:170px;height:170px;border-radius:50%;background:#f6d5c5;margin:0 30px}
+#info{line-height:2.1;width:330px}.rs{flex:1}.rs h4{color:#123;border-bottom:1px solid #345;margin:4px 0}
+.stat{display:flex;gap:150px;margin:14px 0 4px;font-size:16px}.stat .a{color:#d00}.stat .b{color:#2e9b48}.stat .c{color:#4a6fd0}
+table{width:100%;border-collapse:collapse}th{background:#4db6ac;color:#fff;padding:7px;font-weight:normal}td{padding:7px;border-bottom:1px solid #cde}
+.late td{color:#d00}.ret{color:#5a3fd0}
+</style></head><body>
+<div class="top">國立○○國民小學（示意畫面）　　全國圖書館</div>
+<div class="nav">🏠 圖館首頁　　我的閱讀　　圖書統計　　▮流通管理　　讀者管理</div>
+<div class="wrap">
+<h3>▮ 書籍借閱與歸還</h3>
+<div class="row"><label>讀者證號：</label><input id="rd" placeholder="請輸入讀者證號"><span id="err"></span></div>
+<div class="row"><label>書籍條碼：</label><input id="bk" placeholder="請輸入書籍登錄號"><span id="res"></span></div>
+<div id="reader" style="display:none">
+<div class="mid"><div class="av"></div><div id="info"></div><div class="rs"><h4>◷ 預約記錄</h4></div></div>
+<div class="stat"><span class="a">逾期未還冊數： <b id="od">0</b></span><span class="b">借閱中冊數： <b id="bc">0</b></span><span class="c">尚可借閱： <b id="qt">0</b></span></div>
+<table id="tbl"><tr><th>館藏登錄號</th><th>書名</th><th>借閱時間</th><th>到期日期</th><th>歸還時間</th><th>作業</th></tr><tbody id="tb"></tbody></table>
+</div></div>
+<script>
+const DB={'L156127945':{name:'王小明',cls:'五年甲班',seat:'23',quota:2,books:[]},
+ 'C211459318':{name:'洪欣妤',cls:'二年丙班',seat:'11',quota:1,books:[['00031893','第十一根手指','115-11-16 14:48','115-11-22','',1]]}};
+let cur=null;
+function show(){ $('#reader').toggle(!!cur); if(!cur)return;
+ $('#info').html(`讀者姓名： <b style="color:#2364a8;font-size:20px">${cur.name}</b><br>身份類別： 學生<br>單位 / 年班： ${cur.cls}<br>職務 / 座號： ${cur.seat}號<br>可借閱量： 2`);
+ const late=cur.books.filter(b=>b[5]&&!b[4]).length; $('#od').text(late); $('#bc').text(cur.books.filter(b=>!b[4]).length); $('#qt').text(cur.quota);
+ $('#tb').html(cur.books.map(b=>`<tr class="${b[5]&&!b[4]?'late':''}"><td>${b[0]}</td><td>${b[1]}${b[4]?' <span class="ret">【已歸還】</span>':''}</td><td>${b[2]}</td><td>${b[3]}</td><td>${b[4]}</td><td></td></tr>`).join('')); }
+$('#rd').on('keydown',function(e){ if(e.which!==13)return; const v=$(this).val();
+ setTimeout(()=>{ if(DB[v]){cur=DB[v];$('#err').text('');$('#res').text('');show();$('#bk').focus();} else $('#err').text('查無此讀者'); },300); });
+$('#bk').on('keydown',function(e){ if(e.which!==13)return; const v=$(this).val(); $(this).val(''); $('#err').text(''); $('#err').text('');
+ if(v[0]==='9'){ cur={name:'張宜庭',cls:'四年乙班',seat:'08',quota:2,books:[[v,'神奇樹屋.12,冰天雪地的大冒險','115-11-18 11:06','115-11-25','115-11-25 10:40',0]]};
+   $('#res').text('神奇樹屋.12,冰天雪地的... 已歸還 排架號 '+v.slice(-2)); show(); return; }
+ if(!cur||cur.quota<=0)return; cur.quota--; cur.books.push([v,['小王子','夏綠蒂的網','屁屁偵探'][cur.books.length%3],'115-11-25 10:15','115-12-02','',0]);
+ $('#res').text(cur.books.at(-1)[1]+' 已借出'); show(); });
+</script></body></html>

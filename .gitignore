@@ -1,0 +1,5 @@
+.pwprofile/
+out/
+*.xlsx
+!名冊範本.csv
+學生名單*
