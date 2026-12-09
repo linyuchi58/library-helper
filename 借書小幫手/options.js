@@ -268,3 +268,20 @@ $('resetSize').onclick = async () => {
   SLIDERS.forEach((k) => { $(k).value = DEFAULT_SETTINGS[k]; $(k + '_v').textContent = DEFAULT_SETTINGS[k]; });
   await saveSettings();
 };
+
+// ---- 版本與更新 ----
+$('curVer').textContent = 'v' + chrome.runtime.getManifest().version;
+$('dlBtn').href = DOWNLOAD_URL;
+async function showUpdate(force) {
+  $('updStatus').textContent = '檢查中…';
+  const r = await chrome.runtime.sendMessage({ type: 'checkUpdate', force });
+  const cur = chrome.runtime.getManifest().version;
+  if (!r || !r.ok) { $('updStatus').textContent = '無法檢查更新（' + ((r && r.error) || '網路') + '）'; return; }
+  const hasNew = newerThan(r.latest, cur);
+  $('updStatus').innerHTML = hasNew ? `🆕 <b style="color:#e67e22">有新版 v${r.latest}</b>` : '✅ 已是最新版';
+  $('dlBtn').style.display = hasNew ? '' : 'none';
+  $('dlBtn').textContent = `⬇️ 下載新版 v${r.latest}`;
+  $('updHow').style.display = hasNew ? '' : 'none';
+}
+$('chkUpd').onclick = () => showUpdate(true);
+showUpdate(false);

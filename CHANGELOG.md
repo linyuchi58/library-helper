@@ -3,6 +3,11 @@
 版本規則：主.次.修 —— 修＝修 bug／微調；次＝新功能或設定；主＝大改版或不相容。
 回復舊版：每一版後面括號是該版的 commit 編號。在 GitHub 打開 `https://github.com/linyuchi58/library-helper/tree/<commit編號>` → Code → Download ZIP，就能下載那一版；或 `git checkout <commit編號> -- 借書小幫手/`。
 
+## v1.4.0〔〕（2026-12-09）
+- 新增：一鍵下載。README 最上方「⬇️ 按這裡下載最新版」直接下載只含擴充功能的 `library-helper.zip`，不用再從 Code 選單找。
+- 新增：自動檢查更新。設定頁「版本與更新」顯示目前版本與 GitHub 上的最新版，有新版時出現橘色下載按鈕；借還書面板也會出現「🆕 有新版」按鈕。每 12 小時最多查一次（需允許連到 raw.githubusercontent.com）。
+- 新增：tools/build.py（打包 dist/library-helper.zip、更新 README 版號）。
+
 ## v1.3.0〔9467f20〕（2026-12-09）
 - 新增：「已借滿，不能再借」可設定要不要閃爍（不閃時為紅底白字）。
 - 新增：設定頁「大小調整」拉桿，拖曳後立即套用：黃底大字的文字大小與區塊高度、預約記錄下方框的文字大小與高度、右下面板大小；附「恢復預設大小」。

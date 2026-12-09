@@ -41,6 +41,16 @@
     <div style="font-weight:normal;font-size:13px;margin-top:4px">（在 chrome://extensions 更新或重新載入小幫手後，也一定要按 F5。）</div>
   </div>
 
+  <section id="upd">
+    <h2>版本與更新</h2>
+    <div class="row"><span>目前版本：<b id="curVer"></b></span><span id="updStatus" class="hint">檢查中…</span></div>
+    <div class="row" style="margin-top:6px">
+      <a id="dlBtn" target="_blank" rel="noopener" style="display:none;background:#e67e22;color:#fff;font-size:17px;font-weight:bold;padding:10px 20px;border-radius:10px;text-decoration:none">⬇️ 下載新版</a>
+      <button class="alt" id="chkUpd">立即檢查更新</button>
+    </div>
+    <p class="hint" id="updHow" style="display:none">更新方法：下載 zip → 解壓縮 → 用裡面的「借書小幫手」資料夾覆蓋舊的 → chrome://extensions 按小幫手的 🔄 → 借還書頁面按 F5。</p>
+  </section>
+
   <section>
     <h2>目前名單</h2>
     <div id="cur" class="msg info">讀取中…</div>

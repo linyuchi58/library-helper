@@ -77,7 +77,8 @@
   }
 
   async function load() {
-    const d = await chrome.storage.local.get(['students', 'settings', 'meta', 'classMode', 'lastClass', 'bookLens2', 'workMode']);
+    const d = await chrome.storage.local.get(['students', 'settings', 'meta', 'classMode', 'lastClass', 'bookLens2', 'workMode', 'updateInfo']);
+    S.updateInfo = d.updateInfo || null;
     S.workMode = d.workMode || 'continuous';
     S.students = d.students || [];
     S.settings = { ...DEFAULTS, ...(d.settings || {}) };
@@ -96,6 +97,7 @@
     if (ch.classMode) S.classMode = ch.classMode.newValue || '';
     if (ch.lastClass) S.lastClass = ch.lastClass.newValue || '';
     if (ch.workMode) S.workMode = ch.workMode.newValue || 'continuous';
+    if (ch.updateInfo) { S.updateInfo = ch.updateInfo.newValue || null; renderPanel(); }
     if (ch.students || ch.settings || ch.meta || ch.classMode || ch.lastClass || ch.workMode) rebuild();
   });
 
@@ -488,6 +490,7 @@
     kbd{display:inline-block;min-width:14px;padding:0 4px;margin-left:4px;border:1px solid currentColor;border-radius:4px;font-size:13px;font-weight:bold;line-height:16px;font-family:Consolas,monospace}
     .ft{margin-top:8px;font-size:12px;color:#777;display:flex;justify-content:space-between;align-items:center}
     .ft a{color:#2b7bb9;cursor:pointer;text-decoration:underline}
+    button.upd{width:100%;margin-top:8px;font-size:14px;font-weight:bold;padding:7px 2px;background:#e67e22;border-color:#e67e22;color:#fff}
     button.rl{width:100%;margin-top:8px;font-size:13px;padding:6px 2px;border-color:#bbb;color:#555}
     button.rl.hot{background:#c0392b;border-color:#c0392b;color:#fff;font-size:16px;font-weight:bold;padding:10px 2px}
   `;
@@ -512,6 +515,7 @@
             </div>
             <div class="ft"><span id="info"></span><a id="opt">名單／設定</a></div>
             <div class="ft"><span>選班：<kbd>/</kbd> 班級代碼 Enter（例 / 203）</span></div>
+            <button id="upd" class="upd" style="display:none"></button>
             <button id="rl" class="rl">🔄 畫面怪怪的？按這裡重新整理（＝F5）</button>
           </div>
         </div>`;
@@ -525,7 +529,8 @@
       $('next').onclick = () => doAction('next');
       $('bk').onclick = () => doAction('book');
       $('opt').onclick = () => { try { chrome.runtime.sendMessage({ type: 'openOptions' }); } catch (_) { orphaned(); } };
-      $('rl').onclick = () => location.reload();   // 不依賴擴充功能 API，小幫手斷線時也能用
+      $('rl').onclick = () => location.reload();
+      $('upd').onclick = () => { try { chrome.runtime.sendMessage({ type: 'openDownload' }); } catch (_) { orphaned(); } };   // 不依賴擴充功能 API，小幫手斷線時也能用
       renderPanel();
     }
     host.style.display = '';
@@ -557,6 +562,12 @@
     $('mode').className = 'mode' + (c ? ' cls' : '');
     $('mode').textContent = c ? `班級模式：${c.label}，輸入座號 1～${Math.max(...S.byClass.get(c.key).keys())}`
                               : '下課模式：輸入胸號或掃學生條碼';
+    const curV = (() => { try { return chrome.runtime.getManifest().version; } catch (_) { return ''; } })();
+    const latest = S.updateInfo && S.updateInfo.latest;
+    const newer = latest && curV && latest.split('.').map(Number).some((n, i, a) => {
+      const c = curV.split('.').map(Number); for (let j = 0; j < 3; j++) { if ((a[j] || 0) !== (c[j] || 0)) return (a[j] || 0) > (c[j] || 0); } return false; });
+    $('upd').style.display = newer ? '' : 'none';
+    if (newer) $('upd').textContent = `🆕 有新版 v${latest}，按這裡下載`;
     $('info').textContent = S.students.length
       ? `名單 ${S.students.length} 人・證號用${idLabel()}・v${chrome.runtime.getManifest?.().version || ''}` : '⚠ 尚未匯入名單';
 
@@ -791,4 +802,5 @@
   }, 700);
   load().then(ensurePanel);
   chrome.runtime.sendMessage({ type: 'syncIfStale' }).catch(() => {});
+  chrome.runtime.sendMessage({ type: 'checkUpdate' }).catch(() => {});   // 每 12 小時最多查一次 GitHub
 })();

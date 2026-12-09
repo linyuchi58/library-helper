@@ -8,6 +8,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     chrome.tts.speak(msg.text, { lang: 'zh-TW', rate: msg.rate || 1.0, enqueue: !!msg.enqueue });
   } else if (msg.type === 'openOptions') {
     chrome.runtime.openOptionsPage();
+  } else if (msg.type === 'checkUpdate') {
+    checkUpdate(!!msg.force).then(sendResponse, (e) => sendResponse({ ok: false, error: String(e.message || e) }));
+    return true;
+  } else if (msg.type === 'openDownload') {
+    chrome.tabs.create({ url: DOWNLOAD_URL });
   } else if (msg.type === 'syncIfStale') {
     syncIfStale().then(sendResponse, (e) => sendResponse({ ok: false, error: String(e.message || e) }));
     return true;
@@ -28,4 +33,16 @@ async function syncIfStale() {
     meta: { ...meta, updatedAt, syncedAt: new Date().toISOString(), source: '雲端試算表' }
   });
   return { ok: true, count: students.length };
+}
+
+// 到 GitHub 看最新版號（每 12 小時最多一次；force＝立即）
+async function checkUpdate(force) {
+  const { updateInfo = {} } = await chrome.storage.local.get('updateInfo');
+  if (!force && updateInfo.checkedAt && Date.now() - Date.parse(updateInfo.checkedAt) < 12 * 3600e3) return { ok: true, ...updateInfo, cached: true };
+  const res = await fetch(LATEST_MANIFEST_URL + '?t=' + Date.now(), { cache: 'no-store' });
+  if (!res.ok) throw new Error('GitHub 回應 ' + res.status);
+  const latest = (await res.json()).version;
+  const info = { latest, checkedAt: new Date().toISOString() };
+  await chrome.storage.local.set({ updateInfo: info });
+  return { ok: true, ...info };
 }

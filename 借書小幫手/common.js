@@ -84,3 +84,12 @@ function formatChest(tpl, s) {
 }
 
 function maskPid(p) { return p ? p.slice(0, 3) + '****' + p.slice(-3) : ''; }
+
+// ---- 版本更新檢查 ----
+const DOWNLOAD_URL = 'https://github.com/linyuchi58/library-helper/raw/main/dist/library-helper.zip';
+const LATEST_MANIFEST_URL = 'https://raw.githubusercontent.com/linyuchi58/library-helper/main/' + encodeURIComponent('借書小幫手') + '/manifest.json';
+function newerThan(a, b) {   // a 比 b 新？
+  const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
+  for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); }
+  return false;
+}

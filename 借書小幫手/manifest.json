@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "借書小幫手",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "全國閱讀推動與圖書管理系統借還書輔助：輸入胸號／座號自動帶入借書證號、唸出姓名、自動切換欄位。",
   "permissions": [
     "storage",
@@ -10,7 +10,8 @@
   "host_permissions": [
     "https://read.k12ea.gov.tw/*",
     "https://script.google.com/*",
-    "https://script.googleusercontent.com/*"
+    "https://script.googleusercontent.com/*",
+    "https://raw.githubusercontent.com/*"
   ],
   "background": {
     "service_worker": "background.js"
