@@ -89,4 +89,5 @@ tools/build.py             打包＋更新 README 版號
 - v1.2.0：面板加重新整理按鈕（小幫手斷線時變紅）。
 - v1.3.0：已借滿閃爍開關、大小調整拉桿、大字預設 60%。
 - v1.4.0：一鍵下載 zip、自動檢查更新。
+- v1.4.1：多份小幫手同時安裝時，用 `document.documentElement.dataset.libHelper` 只讓第一份運作，第二份設 `libHelperDup` 讓面板顯示紅框提示（曾造成 NumLock 關閉時一個數字變兩個）。
 - 想法（未做）：名單維護介面（單筆增刪改）、上架 Chrome 線上應用程式商店（可真正自動更新）。

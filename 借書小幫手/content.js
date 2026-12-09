@@ -3,6 +3,16 @@
   if (window.__libHelper) return;
   window.__libHelper = true;
 
+  // 同一台 Chrome 若裝了兩份小幫手（例如舊版沒移除又載入新版），兩份都會處理按鍵，
+  // 造成「打一個數字出現兩個」。用頁面上的共用標記，只讓第一份運作，第二份通知第一份顯示警告。
+  const myId = (() => { try { return chrome.runtime.id; } catch (_) { return 'x'; } })();
+  const de = document.documentElement;
+  if (de.dataset.libHelper && de.dataset.libHelper !== myId) {
+    de.dataset.libHelperDup = '1';
+    return;
+  }
+  de.dataset.libHelper = myId;
+
   const CN_NUM = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
   const DEFAULTS = {
     readerIdType: 'pid', bigFormat: 'short',
@@ -515,6 +525,8 @@
             </div>
             <div class="ft"><span id="info"></span><a id="opt">名單／設定</a></div>
             <div class="ft"><span>選班：<kbd>/</kbd> 班級代碼 Enter（例 / 203）</span></div>
+            <div id="dup" style="display:none;margin-top:8px;padding:8px;border-radius:8px;background:#c0392b;color:#fff;font-weight:bold;font-size:13px;line-height:1.5">
+              ⚠ 偵測到這台電腦裝了兩份「借書小幫手」，會造成按一次出現兩個數字。<br>請到 chrome://extensions 移除舊的那一份，再按 F5。</div>
             <button id="upd" class="upd" style="display:none"></button>
             <button id="rl" class="rl">🔄 畫面怪怪的？按這裡重新整理（＝F5）</button>
           </div>
@@ -568,6 +580,8 @@
       const c = curV.split('.').map(Number); for (let j = 0; j < 3; j++) { if ((a[j] || 0) !== (c[j] || 0)) return (a[j] || 0) > (c[j] || 0); } return false; });
     $('upd').style.display = newer ? '' : 'none';
     if (newer) $('upd').textContent = `🆕 有新版 v${latest}，按這裡下載`;
+    const dupEl = root.getElementById('dup');
+    if (dupEl) dupEl.style.display = de.dataset.libHelperDup ? '' : 'none';
     $('info').textContent = S.students.length
       ? `名單 ${S.students.length} 人・證號用${idLabel()}・v${chrome.runtime.getManifest?.().version || ''}` : '⚠ 尚未匯入名單';
 
@@ -798,6 +812,7 @@
   // 單頁式網站：持續偵測借還書頁面，並追蹤表格位置
   setInterval(() => {
     ensurePanel(); updateOverdue(); watchFull();
+    if (de.dataset.libHelperDup && root && root.getElementById('dup')?.style.display === 'none') renderPanel();
     if (S.ctx === 'return' && !S.ret) renderBig(); else layoutBig();   // 畫面上讀者出現／消失時，「還書中」跟著更新
   }, 700);
   load().then(ensurePanel);
