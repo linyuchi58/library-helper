@@ -225,7 +225,8 @@ $('up').onclick = async () => {
 };
 
 // ---------- 設定 ----------
-const FIELDS = ['readerIdType', 'bigFormat', 'showReaderBig', 'showReturnBig', 'showWarnBig', 'showReturnMode', 'showOverdue', 'showQuota',
+const SLIDERS = ['bigFontPct', 'bigHeightPct', 'boxFontPct', 'boxHeightPct', 'panelPct'];
+const FIELDS = ['blinkFull', ...SLIDERS, 'readerIdType', 'bigFormat', 'showReaderBig', 'showReturnBig', 'showWarnBig', 'showReturnMode', 'showOverdue', 'showQuota',
   'speakMode', 'speakRate', 'sayName', 'sayReturn', 'sayBookKey', 'sayNextKey', 'sayBorrowKey', 'sayFull', 'sayOverdue', 'sayModeSwitch', 'sayWarn',
   'acceptClassSeat', 'cloudUrl', 'cloudToken', 'autoSyncHours', 'importRule', 'customTpl'];
 async function getSettings() {
@@ -237,12 +238,13 @@ async function loadSettings() {
   if (st.bigFormat === 'off') { st.bigFormat = 'short'; st.showReaderBig = false; }
   for (const k of FIELDS) { const el = $(k); if (el.type === 'checkbox') el.checked = !!st[k]; else el.value = st[k]; }
   $('tplBox').style.display = st.importRule === 'custom' ? '' : 'none';
+  SLIDERS.forEach((k) => { $(k + '_v').textContent = $(k).value; });
 }
 async function saveSettings() {
   const st = {};
   for (const k of FIELDS) {
     const el = $(k);
-    st[k] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : el.value.trim();
+    st[k] = el.type === 'checkbox' ? el.checked : (el.type === 'number' || el.type === 'range') ? Number(el.value) : el.value.trim();
   }
   await chrome.storage.local.set({ settings: st });
 }
@@ -255,3 +257,14 @@ function msg(id, cls, text) { $(id).className = 'msg ' + cls; $(id).textContent 
 showCurrent();
 loadSettings();
 $('ver').textContent = chrome.runtime.getManifest().version;
+
+// 拉桿：拖曳時顯示數值，放開就儲存（借還書頁面會立即套用）
+SLIDERS.forEach((k) => {
+  $(k).addEventListener('input', () => { $(k + '_v').textContent = $(k).value; });
+  $(k).addEventListener('change', () => saveSettings());
+});
+$('blinkFull').addEventListener('change', () => saveSettings());
+$('resetSize').onclick = async () => {
+  SLIDERS.forEach((k) => { $(k).value = DEFAULT_SETTINGS[k]; $(k + '_v').textContent = DEFAULT_SETTINGS[k]; });
+  await saveSettings();
+};

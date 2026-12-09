@@ -8,7 +8,13 @@ const DEFAULT_SETTINGS = {
   showWarnBig: true,        // 大字顯示錯誤／讀者不符（紅底）
   showReturnMode: true,     // 游標在書籍欄且沒輸入讀者時顯示「還書中」
   showOverdue: true,        // 預約記錄下方：逾期書名紅框
-  showQuota: true,          // 預約記錄下方：還可借 N 本       // 大字區：short＝5甲王小明；long＝5年甲班王小明；off＝不顯示
+  showQuota: true,
+  blinkFull: true,          // 已借滿紅框閃爍
+  bigHeightPct: 100,        // 黃底大字區高度（％，從上往下縮）
+  bigFontPct: 60,           // 黃底大字文字大小（％，100＝塞滿）
+  boxHeightPct: 100,        // 預約記錄下方框高度（％）
+  boxFontPct: 100,          // 預約記錄下方框文字大小（％）
+  panelPct: 100,            // 右下面板大小（％）          // 預約記錄下方：還可借 N 本       // 大字區：short＝5甲王小明；long＝5年甲班王小明；off＝不顯示
   speakMode: 'name',        // name：只唸姓名；class：唸班級座號＋姓名
   speakRate: 1.1,
   sayFull: true,            // 唸「已借滿」

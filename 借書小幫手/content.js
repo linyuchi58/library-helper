@@ -8,9 +8,11 @@
     readerIdType: 'pid', bigFormat: 'short',
     showReaderBig: true, showReturnBig: true, showWarnBig: true, showReturnMode: true, showOverdue: true, showQuota: true,
     speakMode: 'name', speakRate: 1.1, acceptClassSeat: true, sayFull: true, sayOverdue: true,
+    blinkFull: true, bigHeightPct: 100, bigFontPct: 60, boxHeightPct: 100, boxFontPct: 100, panelPct: 100,
     sayName: true, sayReturn: true, sayBookKey: true, sayNextKey: true, sayBorrowKey: true, sayModeSwitch: true, sayWarn: true
   };
   const pad2 = (n) => String(n).padStart(2, '0');
+  const pct = (k, lo, hi) => Math.min(hi, Math.max(lo, Number(S.settings[k]) || 100)) / 100;   // 設定頁拉桿（％）
   const maskPid = (p) => (p ? p.slice(0, 3) + '****' + p.slice(-3) : '');
 
   // 數字鍵盤快捷鍵（只認右側數字鍵盤，不影響條碼機與主鍵盤）
@@ -527,6 +529,9 @@
       renderPanel();
     }
     host.style.display = '';
+    const pz = String(pct('panelPct', 70, 150));
+    const pEl = root && root.querySelector('.p');
+    if (pEl && pEl.style.zoom !== pz) pEl.style.zoom = pz;   // 面板大小拉桿
     if (bigHost) bigHost.style.display = '';   // 修正：頁面暫時沒有讀者欄（切換功能、重新繪製）後，大字區要恢復顯示
     ensureBig();
   }
@@ -646,9 +651,9 @@
     if (panel && panel.width && right != null) right = Math.min(right, panel.left - 12);
     const bottom = window.innerHeight - 8;
     if (top != null && bottom - top < 140) top = bottom - 140;
-    const W = right - left, H = bottom - top;
+    const W = right - left, H = (bottom - top) * pct('bigHeightPct', 20, 100);   // 高度拉桿：從上方往下縮
     // 算不出像樣的空間（找不到欄位、太窄）就不顯示，避免出現直立的怪框
-    const bad = !inR || !(W >= 480) || !(H >= 100);
+    const bad = !inR || !(W >= 480) || !(H >= 60);
     b.style.visibility = bad || b.dataset.off ? 'hidden' : 'visible';
     if (!bad) Object.assign(b.style, { left: left + 'px', top: top + 'px', width: W + 'px', height: H + 'px' });
     fitBig();
@@ -668,13 +673,14 @@
         t.style.fontSize = mid + 'px';
         if (t.scrollHeight <= H * 0.92 && t.scrollWidth <= W * 0.95) lo = mid; else hi = mid;
       }
-      t.style.fontSize = lo + 'px';
+      t.style.fontSize = Math.max(14, lo * pct('bigFontPct', 20, 100)) + 'px';
       return;
     }
     t.style.fontSize = '100px';
     const w = t.scrollWidth || 1;
     let fs = Math.min(100 * (W * 0.94) / w, H * 0.8);
     if (b.dataset.idle) fs = Math.min(fs, 40);
+    fs *= pct('bigFontPct', 20, 100);              // 文字大小拉桿（以「塞滿」為 100%）
     t.style.fontSize = Math.max(14, fs) + 'px';
   }
 
@@ -727,14 +733,15 @@
            padding:8px 14px;font-family:"Microsoft JhengHei","PingFang TC",sans-serif;color:#c00;overflow:hidden;line-height:1.35}
         .h{font-weight:900}.i{font-weight:bold;color:#222}.i small{color:#c00;font-weight:bold}
         .o.q{border-color:#27864a;color:#1e6b3b;display:flex;align-items:center;justify-content:center;font-weight:900;white-space:nowrap}
-        .o.q.zero{border-color:#e00;animation:lhFull 1s steps(1) infinite}
+        .o.q.zero{border-color:#e00;background:#e00;color:#fff}
+        .o.q.zero.blink{animation:lhFull 1s steps(1) infinite}
         @keyframes lhFull{0%{background:#e00;color:#fff}50%{background:#fff;color:#e00}}
       </style><div class="o" id="o"></div>`;
       document.documentElement.appendChild(odHost);
     }
     odHost.style.display = '';
     const o = odRoot.getElementById('o');
-    const sig = JSON.stringify([list, info.quota]);
+    const sig = JSON.stringify([list, info.quota, S.settings.blinkFull]);
     if (o.dataset.sig !== sig) {
       o.dataset.sig = sig;
       if (list.length) {
@@ -742,7 +749,7 @@
         o.innerHTML = `<div class="h">⚠ 逾期未還 ${list.length} 本，請趕快歸還！</div>`
           + list.map((b) => `<div class="i">📕 ${esc(b.title)}${b.due ? ` <small>（到期 ${b.due}${b.days > 0 ? `，逾期 ${b.days} 天` : ''}）</small>` : ''}</div>`).join('');
       } else {
-        o.className = 'o q' + (info.quota === 0 ? ' zero' : '');
+        o.className = 'o q' + (info.quota === 0 ? ' zero' + (S.settings.blinkFull ? ' blink' : '') : '');
         o.innerHTML = info.quota === 0 ? '<span>已借滿，不能再借</span>' : `<span>還可借 ${info.quota} 本</span>`;
       }
     }
@@ -768,9 +775,11 @@
     if (!isFinite(bottom)) bottom = top + 160;
     if (bottom - top < 70) bottom = top + 70;
     if (!hr || right - left < 220) { odHost.style.display = 'none'; return; }   // 找不到「預約記錄」位置就不顯示
+    bottom = top + Math.max(50, (bottom - top) * pct('boxHeightPct', 30, 100));
     Object.assign(o.style, { left: left + 'px', top: top + 'px', width: (right - left) + 'px', height: (bottom - top) + 'px' });
     // 字體縮放到剛好放得下
-    let fs = list.length ? Math.min(30, (bottom - top - 20) / (list.length + 1) / 1.35) : Math.min(90, (bottom - top) * 0.6);
+    let fs = (list.length ? Math.min(30, (bottom - top - 20) / (list.length + 1) / 1.35) : Math.min(90, (bottom - top) * 0.6))
+      * pct('boxFontPct', 30, 150);
     o.style.fontSize = fs + 'px';
     while (fs > 12 && (o.scrollHeight > o.clientHeight + 1 || o.scrollWidth > o.clientWidth + 1)) { fs -= 1; o.style.fontSize = fs + 'px'; }
   }
